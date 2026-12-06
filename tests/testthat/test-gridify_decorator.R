@@ -76,13 +76,18 @@ testthat::test_that("gridify_decorate warns and leaves an already gridified obje
   once <- gridify_decorate(q, "table", layout = quote(gridify::simple_layout()))
   testthat::expect_warning(
     twice <- gridify_decorate(once, "table", layout = quote(gridify::simple_layout())),
-    "already a gridify object"
+    "`table` is already a gridify object, so the selected layout, cells and watermark are not applied.",
+    fixed = TRUE
   )
   testthat::expect_identical(teal.code::get_code(once), teal.code::get_code(twice))
 })
 
 testthat::test_that("gridify_object_expr errors for unsupported classes", {
-  testthat::expect_error(gridify_object_expr(data.frame(a = 1), as.name("table")), "does not support")
+  testthat::expect_error(
+    gridify_object_expr(data.frame(a = 1), as.name("table")),
+    "gridify_decorator does not support objects of class 'data.frame'.",
+    fixed = TRUE
+  )
 })
 
 # ---- argument checks --------------------------------------------------------
@@ -90,17 +95,40 @@ testthat::test_that("gridify_object_expr errors for unsupported classes", {
 testthat::test_that("gridify_layout_cells lists cells and rejects non-layouts", {
   testthat::expect_true("watermark" %in% gridify_layout_cells(quote(gridify::pharma_layout_A4())))
   testthat::expect_false("watermark" %in% gridify_layout_cells(quote(gridify::simple_layout())))
-  testthat::expect_error(gridify_layout_cells(quote(list())), "gridifyLayout")
+  testthat::expect_error(
+    gridify_layout_cells(quote(list())),
+    "Each element of `layouts` must be a call returning a gridify::gridifyLayout object.",
+    fixed = TRUE
+  )
 })
 
 testthat::test_that("gridify_watermark_problem returns a message for each invalid setting", {
   ok <- gridify_watermark_defaults()
   testthat::expect_null(gridify_watermark_problem(ok))
-  testthat::expect_match(gridify_watermark_problem(utils::modifyList(ok, list(rotation = NA_real_))), "rotation")
-  testthat::expect_match(gridify_watermark_problem(utils::modifyList(ok, list(font_size = 0))), "font size")
-  testthat::expect_match(gridify_watermark_problem(utils::modifyList(ok, list(colour = "nope"))), "colour")
-  testthat::expect_match(gridify_watermark_problem(utils::modifyList(ok, list(opacity = 2))), "opacity")
-  testthat::expect_match(gridify_watermark_problem(utils::modifyList(ok, list(repeats = 1.5))), "repeats")
+  testthat::expect_identical(
+    gridify_watermark_problem(utils::modifyList(ok, list(text = 1))),
+    "Watermark text must be a single string."
+  )
+  testthat::expect_identical(
+    gridify_watermark_problem(utils::modifyList(ok, list(rotation = NA_real_))),
+    "Watermark rotation must be a number."
+  )
+  testthat::expect_identical(
+    gridify_watermark_problem(utils::modifyList(ok, list(font_size = 0))),
+    "Watermark font size must be a number of 1 or more."
+  )
+  testthat::expect_identical(
+    gridify_watermark_problem(utils::modifyList(ok, list(colour = "nope"))),
+    "Watermark colour must be a hex code or an R colour name."
+  )
+  testthat::expect_identical(
+    gridify_watermark_problem(utils::modifyList(ok, list(opacity = 2))),
+    "Watermark opacity must be a number between 0 and 1."
+  )
+  testthat::expect_identical(
+    gridify_watermark_problem(utils::modifyList(ok, list(repeats = 1.5))),
+    "Watermark repeats must be a whole number of 1 or more."
+  )
   # numericInput() returns doubles, so 2 (not just 2L) must be accepted
   testthat::expect_null(gridify_watermark_problem(utils::modifyList(ok, list(repeats = 2))))
 })
@@ -108,15 +136,70 @@ testthat::test_that("gridify_watermark_problem returns a message for each invali
 testthat::test_that("gridify_decorator validates its arguments", {
   testthat::skip_if_not_installed("teal")
   testthat::expect_s3_class(gridify_decorator("table"), "teal_transform_module")
-  testthat::expect_error(gridify_decorator(1))
-  testthat::expect_error(gridify_decorator("table", layouts = list(gridify::simple_layout())))
-  testthat::expect_error(gridify_decorator("table", cells = list(title = 1)))
-  testthat::expect_error(gridify_decorator("table", cells = list(title = c("A", "B"))), "single string")
-  testthat::expect_error(gridify_decorator("table", watermark = list(colour = "not-a-colour")))
-  testthat::expect_error(gridify_decorator("table", watermark = list(opacity = 2)))
-  testthat::expect_error(gridify_decorator("table", watermark = list(size = 10)))
-  testthat::expect_error(gridify_decorator("table", watermark = list(repeats = 0)))
-  testthat::expect_error(gridify_decorator("table", watermark = list(repeats = 1.5)))
+  testthat::expect_error(
+    gridify_decorator(1),
+    "Assertion on 'output_name' failed: Must be of type 'string', not 'double'.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", layouts = list()),
+    "Assertion on 'layouts' failed: Must have length >= 1, but has length 0.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", layouts = list(gridify::simple_layout())),
+    "Assertion on 'layouts' failed: Must have names.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", layouts = list(Simple = gridify::simple_layout())),
+    paste0(
+      "Assertion on 'layouts' failed: May only contain the following types: {call}, ",
+      "but element 1 has type 'gridifyLayout'."
+    ),
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", cells = list(title = 1)),
+    paste0(
+      "Assertion on 'cells' failed: May only contain the following types: {character}, ",
+      "but element 1 has type 'numeric'."
+    ),
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", cells = list(title = c("A", "B"))),
+    "Each element of `cells` must be a single string.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", watermark = list(colour = "not-a-colour")),
+    "Watermark colour must be a hex code or an R colour name.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", watermark = list(opacity = 2)),
+    "Watermark opacity must be a number between 0 and 1.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", watermark = list(size = 10)),
+    paste0(
+      "Assertion on 'names(watermark)' failed: Must be a subset of ",
+      "{'text','rotation','font_size','colour','opacity','repeats'}, but has additional elements {'size'}."
+    ),
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", watermark = list(repeats = 0)),
+    "Watermark repeats must be a whole number of 1 or more.",
+    fixed = TRUE
+  )
+  testthat::expect_error(
+    gridify_decorator("table", watermark = list(repeats = 1.5)),
+    "Watermark repeats must be a whole number of 1 or more.",
+    fixed = TRUE
+  )
 })
 
 # ---- Shiny server -----------------------------------------------------------
@@ -157,7 +240,11 @@ testthat::test_that("gridify_decorator server rejects an invalid watermark colou
 
   shiny::testServer(decorator$server, args = list(data = mock_data), {
     session$setInputs(layout = "Pharma (A4)", wm_colour = "not-a-colour")
-    testthat::expect_error(session$getReturned()(), "colour")
+    testthat::expect_error(
+      session$getReturned()(),
+      "Watermark colour must be a hex code or an R colour name.",
+      fixed = TRUE
+    )
   })
 })
 
@@ -187,5 +274,9 @@ testthat::test_that("export_table.gridifyClass writes a PDF and rejects other fo
   testthat::expect_silent(export_table.gridifyClass(obj, file = file, format = ".pdf", file_name = "t.pdf"))
   testthat::expect_identical(readBin(file, "raw", 4), charToRaw("%PDF"))
 
-  testthat::expect_error(export_table.gridifyClass(obj, file = file, format = ".csv"), "Only PDF")
+  testthat::expect_error(
+    export_table.gridifyClass(obj, file = file, format = ".csv"),
+    "Only PDF download is supported for tables decorated with gridify_decorator().",
+    fixed = TRUE
+  )
 })
