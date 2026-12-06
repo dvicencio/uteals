@@ -91,6 +91,9 @@ gridify_decorator <- function(output_name,
   checkmate::assert_string(output_name)
   checkmate::assert_list(layouts, types = "call", min.len = 1, names = "unique")
   checkmate::assert_list(cells, types = "character", names = "unique")
+  if (!all(lengths(cells) == 1L)) {
+    stop("Each element of `cells` must be a single string.", call. = FALSE)
+  }
   checkmate::assert_list(watermark, names = "unique")
   checkmate::assert_subset(names(watermark), c("text", "rotation", "font_size", "colour", "opacity", "repeats"))
   watermark <- utils::modifyList(gridify_watermark_defaults(), watermark)
@@ -314,16 +317,17 @@ gridify_decorate <- function(data, output_name, layout, texts = list(), watermar
   if (!is.null(watermark) && nzchar(watermark$text)) {
     repeats <- if (is.null(watermark$repeats)) 1L else as.integer(watermark$repeats)
     text <- watermark$text
-    gpar <- bquote(grid::gpar(
-      fontsize = .(as.numeric(watermark$font_size)),
-      col = .(watermark$colour),
-      alpha = .(as.numeric(watermark$opacity))
-    ))
+    gpar_args <- list(
+      fontsize = as.numeric(watermark$font_size),
+      col = watermark$colour,
+      alpha = as.numeric(watermark$opacity)
+    )
     # gridify's watermark cell holds one text, so repeats are spaced lines rotated together
     if (repeats > 1L) {
       text <- bquote(paste(rep(.(text), .(repeats)), collapse = "\n"))
-      gpar$lineheight <- 2.5
+      gpar_args$lineheight <- 2.5
     }
+    gpar <- as.call(c(list(quote(grid::gpar)), gpar_args))
     calls <- c(calls, bquote(
       .(output_sym) <- gridify::set_cell(
         .(output_sym), "watermark", .(text),

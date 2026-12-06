@@ -108,6 +108,7 @@ testthat::test_that("gridify_decorator validates its arguments", {
   testthat::expect_error(gridify_decorator(1))
   testthat::expect_error(gridify_decorator("table", layouts = list(gridify::simple_layout())))
   testthat::expect_error(gridify_decorator("table", cells = list(title = 1)))
+  testthat::expect_error(gridify_decorator("table", cells = list(title = c("A", "B"))), "single string")
   testthat::expect_error(gridify_decorator("table", watermark = list(colour = "not-a-colour")))
   testthat::expect_error(gridify_decorator("table", watermark = list(opacity = 2)))
   testthat::expect_error(gridify_decorator("table", watermark = list(size = 10)))
@@ -179,6 +180,8 @@ testthat::test_that("export_table.gridifyClass writes a PDF and rejects other fo
   file <- withr::local_tempfile(fileext = ".pdf")
   testthat::expect_silent(export_table.gridifyClass(obj, file = file, format = ".pdf"))
   testthat::expect_true(file.exists(file))
+  # teal.widgets passes file_name; it must be consumed rather than sent to the PDF device
+  testthat::expect_silent(export_table.gridifyClass(obj, file = file, format = ".pdf", file_name = "t.pdf"))
   testthat::expect_identical(readBin(file, "raw", 4), charToRaw("%PDF"))
 
   testthat::expect_error(export_table.gridifyClass(obj, file = file, format = ".csv"), "Only PDF")

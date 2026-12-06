@@ -38,12 +38,13 @@ render_table_to_html.gridifyClass <- function(x, width = 11.69, height = 8.27, r
 #' @param x (`gridifyClass`) object to export.
 #' @param file (`character(1)`) path to write to.
 #' @param format (`character(1)`) file extension chosen by the user, e.g. `".pdf"`.
-#' @param paginate,lpp not used.
+#' @param paginate,lpp,file_name not used. `file_name` is sent by `teal.widgets::table_with_settings`
+#'   and must not reach [gridify::export_to()], which would forward it to the graphics device.
 #' @param ... passed to [gridify::export_to()].
 #' @return `NULL`, invisibly. Called for its side effect.
 #' @keywords internal
 #' @exportS3Method teal.widgets::export_table
-export_table.gridifyClass <- function(x, file, format, paginate = FALSE, lpp = NULL, ...) {
+export_table.gridifyClass <- function(x, file, format, paginate = FALSE, lpp = NULL, file_name = file, ...) {
   if (!identical(format, ".pdf")) {
     stop("Only PDF download is supported for tables decorated with gridify_decorator().", call. = FALSE)
   }

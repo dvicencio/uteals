@@ -4,7 +4,7 @@
 \alias{export_table.gridifyClass}
 \title{Export a \code{gridifyClass} object from \code{teal.widgets::table_with_settings}}
 \usage{
-\method{export_table}{gridifyClass}(x, file, format, paginate = FALSE, lpp = NULL, ...)
+\method{export_table}{gridifyClass}(x, file, format, paginate = FALSE, lpp = NULL, file_name = file, ...)
 }
 \arguments{
 \item{x}{(\code{gridifyClass}) object to export.}
@@ -13,7 +13,8 @@
 
 \item{format}{(\code{character(1)}) file extension chosen by the user, e.g. \code{".pdf"}.}
 
-\item{paginate, lpp}{not used.}
+\item{paginate, lpp, file_name}{not used. \code{file_name} is sent by \code{teal.widgets::table_with_settings}
+and must not reach \code{\link[gridify:export_to]{gridify::export_to()}}, which would forward it to the graphics device.}
 
 \item{...}{passed to \code{\link[gridify:export_to]{gridify::export_to()}}.}
 }
