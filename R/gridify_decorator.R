@@ -31,6 +31,8 @@
 #' * `rtables` tables (`VTableTree`) and `rlistings` listings (`listing_df`) are rendered as monospaced
 #'   text with [formatters::toString()] (with `-` as header separator), so no extra dependency is needed.
 #'
+#' If the output object is already a `gridifyClass` object, it is returned unchanged with a warning.
+#'
 #' The decorated object is a `gridifyClass` object. Plots are drawn through its `print()` method.
 #' Tables are shown in `teal.widgets::table_with_settings` as an image: `uteals` registers methods
 #' for the internal `teal.widgets` generics `render_table_to_html()` and `export_table()` (PDF only).
@@ -294,6 +296,13 @@ gridify_decorate <- function(data, output_name, layout, texts = list(), watermar
   output_sym <- as.name(output_name)
   object_expr <- gridify_object_expr(data[[output_name]], output_sym)
   if (is.null(object_expr)) {
+    warning(
+      sprintf(
+        "`%s` is already a gridify object, so the selected layout, cells and watermark are not applied.",
+        output_name
+      ),
+      call. = FALSE
+    )
     return(data)
   }
 

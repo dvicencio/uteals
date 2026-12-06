@@ -52,6 +52,8 @@ Supported output objects:
 text with \code{\link[formatters:toString]{formatters::toString()}} (with \code{-} as header separator), so no extra dependency is needed.
 }
 
+If the output object is already a \code{gridifyClass} object, it is returned unchanged with a warning.
+
 The decorated object is a \code{gridifyClass} object. Plots are drawn through its \code{print()} method.
 Tables are shown in \code{teal.widgets::table_with_settings} as an image: \code{uteals} registers methods
 for the internal \code{teal.widgets} generics \code{render_table_to_html()} and \code{export_table()} (PDF only).

@@ -71,10 +71,13 @@ testthat::test_that("gridify_decorate skips the watermark when its text is empty
   testthat::expect_null(res[["table"]]@elements$watermark)
 })
 
-testthat::test_that("gridify_decorate leaves an already gridified object unchanged", {
+testthat::test_that("gridify_decorate warns and leaves an already gridified object unchanged", {
   q <- make_qenv(table_code)
   once <- gridify_decorate(q, "table", layout = quote(gridify::simple_layout()))
-  twice <- gridify_decorate(once, "table", layout = quote(gridify::simple_layout()))
+  testthat::expect_warning(
+    twice <- gridify_decorate(once, "table", layout = quote(gridify::simple_layout())),
+    "already a gridify object"
+  )
   testthat::expect_identical(teal.code::get_code(once), teal.code::get_code(twice))
 })
 
