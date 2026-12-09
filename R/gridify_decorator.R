@@ -178,7 +178,7 @@ gridify_decorator <- function(output_name,
           if ("watermark" %in% cell_names) {
             wm <- lapply(names(watermark), function(field) value_or(paste0("wm_", field), watermark[[field]]))
             names(wm) <- names(watermark)
-            validate(need(is.null(gridify_watermark_problem(wm)), gridify_watermark_problem(wm)))
+            shiny::validate(shiny::need(is.null(gridify_watermark_problem(wm)), gridify_watermark_problem(wm)))
           }
           gridify_decorate(
             data = data(),
