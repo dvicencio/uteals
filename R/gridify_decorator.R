@@ -142,8 +142,8 @@ gridify_decorator <- function(output_name,
                 ns("wm_text"), "Text",
                 value = current("wm_text", watermark$text), updateOn = "blur"
               ),
-              numericInput(ns("wm_rotation"), "Rotation (degrees)", value = current("wm_rotation", watermark$rotation)),
-              numericInput(
+              shiny::numericInput(ns("wm_rotation"), "Rotation (degrees)", value = current("wm_rotation", watermark$rotation)),
+              shiny::numericInput(
                 ns("wm_font_size"), "Font size",
                 value = current("wm_font_size", watermark$font_size), min = 1
               ),
@@ -151,11 +151,11 @@ gridify_decorator <- function(output_name,
                 ns("wm_colour"), "Colour (hex or R colour name)",
                 value = current("wm_colour", watermark$colour), updateOn = "blur"
               ),
-              sliderInput(
+              shiny::sliderInput(
                 ns("wm_opacity"), "Opacity",
                 min = 0, max = 1, step = 0.05, value = current("wm_opacity", watermark$opacity)
               ),
-              numericInput(
+              shiny::numericInput(
                 ns("wm_repeats"), "Repeats",
                 value = current("wm_repeats", watermark$repeats), min = 1, step = 1
               )
