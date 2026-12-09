@@ -124,7 +124,7 @@ gridify_decorator <- function(output_name,
           cell_names <- layout_cells[[input$layout]]
           # isolate() keeps what the user typed when they switch layouts
           current <- function(input_id, default) {
-            value <- isolate(input[[input_id]])
+            value <- shiny::isolate(input[[input_id]])
             if (is.null(value)) default else value
           }
           text_inputs <- lapply(setdiff(cell_names, "watermark"), function(cell) {
